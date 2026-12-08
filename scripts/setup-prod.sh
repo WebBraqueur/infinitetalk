@@ -74,8 +74,9 @@ setup_env() {
     if [ ! -d "$build/SageAttention/.git" ]; then
       git clone --depth 1 https://github.com/thu-ml/SageAttention "$build/SageAttention"
     fi
-    (cd "$build/SageAttention" && TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-12.0}" EXT_PARALLEL=4 \
-      NVCC_APPEND_FLAGS="--threads 8" MAX_JOBS=8 "$PIP" install --no-build-isolation .)
+    # Compilation sobre en mémoire : la machine de construction GitHub n'a que 16 Go (au-delà, elle s'effondre).
+    (cd "$build/SageAttention" && TORCH_CUDA_ARCH_LIST="${TORCH_CUDA_ARCH_LIST:-12.0}" EXT_PARALLEL=1 \
+      NVCC_APPEND_FLAGS="--threads 1" MAX_JOBS="${SAGE_MAX_JOBS:-2}" "$PIP" install --no-build-isolation .)
     rm -rf "${WORKSPACE:?}/build"
   fi
   log "environnement : prêt"
