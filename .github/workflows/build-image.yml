@@ -5,8 +5,7 @@ on:
     branches: [main]
     paths:
       - Dockerfile
-      - scripts/setup-prod.sh
-      - scripts/boot.sh
+      - scripts/**
       - .github/workflows/build-image.yml
   workflow_dispatch:
 
