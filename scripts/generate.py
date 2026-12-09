@@ -107,9 +107,10 @@ def audio_seconds(path: str) -> float:
 
 
 def pad_audio(src: str, dest: str, seconds: float) -> None:
-    """Complète l'audio de silence jusqu'à `seconds` (sinon les lèvres décrochent à la fin)."""
+    """Complète l'audio de silence jusqu'à `seconds` (sinon les lèvres décrochent à la fin).
+    Garde la pleine qualité (48 kHz) : c'est la voix de la vidéo finale ; wav2vec rééchantillonne lui-même à 16 kHz."""
     subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", "-i", src, "-af", "apad", "-t", f"{seconds:.3f}", "-ar", "16000", "-ac", "1", dest],
+        ["ffmpeg", "-y", "-v", "error", "-i", src, "-af", "apad", "-t", f"{seconds:.3f}", "-ar", "48000", "-ac", "1", dest],
         check=True, timeout=300,
     )
 
