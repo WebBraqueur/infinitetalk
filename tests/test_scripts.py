@@ -87,5 +87,13 @@ class Depot(unittest.TestCase):
         self.assertFalse(worker.upload_should_retry(404, 0))
 
 
+class Inactivite(unittest.TestCase):
+    def test_arret_rapide_seulement_apres_un_travail_et_sur_indication_du_serveur(self):
+        self.assertEqual(worker.idle_limit({"idleExitSeconds": 120}, True), 120)
+        self.assertEqual(worker.idle_limit({"idleExitSeconds": 120}, False), worker.IDLE_EXIT_SECONDS)
+        self.assertEqual(worker.idle_limit(None, True), worker.IDLE_EXIT_SECONDS)
+        self.assertEqual(worker.idle_limit({"idleExitSeconds": 99999}, True), worker.IDLE_EXIT_SECONDS)
+
+
 if __name__ == "__main__":
     unittest.main()

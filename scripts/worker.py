@@ -208,11 +208,21 @@ def run_job(job: dict) -> None:
             free_comfy_memory()
 
 
+def idle_limit(answer: dict | None, worked: bool) -> int:
+    """Délai d'inactivité avant l'arrêt : 10 min, ou moins (2 min) quand le serveur n'a plus rien en vue
+    et que la machine a déjà fini un travail."""
+    hint = (answer or {}).get("idleExitSeconds")
+    if worked and isinstance(hint, (int, float)) and hint > 0:
+        return min(IDLE_EXIT_SECONDS, int(hint))
+    return IDLE_EXIT_SECONDS
+
+
 def main() -> int:
     if not BASE_URL or not SECRET:
         log("MASSCONTENT_BASE_URL ou WORKER_SECRET absent : arrêt")
         return 2
     last_work = time.time()
+    worked = False
     log(f"démarrage (machine {MACHINE_ID})")
     while True:
         try:
@@ -223,9 +233,11 @@ def main() -> int:
         if job and job.get("jobId"):
             run_job(job)
             last_work = time.time()
+            worked = True
             continue
-        if time.time() - last_work >= IDLE_EXIT_SECONDS:
-            log(f"aucun travail depuis {IDLE_EXIT_SECONDS} s : demande d'arrêt de la machine")
+        limit = idle_limit(job, worked)
+        if time.time() - last_work >= limit:
+            log(f"aucun travail depuis {limit} s : demande d'arrêt de la machine")
             try:
                 api("/api/workers/runpod/terminate", {"machineId": MACHINE_ID, "reason": "inactive"})
             except Exception as error:
