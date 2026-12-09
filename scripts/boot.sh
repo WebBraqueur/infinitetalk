@@ -9,6 +9,12 @@
 # RUNPOD_POD_ID (RunPod) ou NOVITA_WORKER_NAME (Novita), HF_TOKEN (facultatif). Jamais écrites dans les journaux.
 set -uo pipefail
 
+# RunPod passe la commande de démarrage en ARGUMENTS de ce point d'entrée : on l'exécute (elle récupère les scripts
+# les plus récents puis relance ce fichier sans argument). Sans ça, l'image tournerait toujours avec ses anciens scripts.
+if [ "$#" -gt 0 ]; then
+  exec "$@"
+fi
+
 WORKSPACE="${WORKSPACE:-/workspace}"
 LOGS="$WORKSPACE/logs"
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"

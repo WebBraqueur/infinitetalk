@@ -201,7 +201,8 @@ def build_graph(image_name: str, audio_name: str, frames: int, width: int, heigh
     if interpolate:
         g["rife"] = {"class_type": "RIFE VFI", "inputs": {
             "ckpt_name": "rife47.pth", "frames": images, "clear_cache_after_n_frames": 10, "multiplier": 2,
-            "fast_mode": True, "ensemble": True, "scale_factor": 1.0}}
+            "fast_mode": True, "ensemble": True, "scale_factor": 1.0,
+            "dtype": "float32", "torch_compile": False, "batch_size": 1}}
         images = ["rife", 0]
         rate = FPS * 2
     g["save"] = {"class_type": "VHS_VideoCombine", "inputs": {
