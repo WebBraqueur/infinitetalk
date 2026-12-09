@@ -30,6 +30,7 @@ ENV DEBIAN_FRONTEND=noninteractive PIP_NO_CACHE_DIR=1
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       git ffmpeg aria2 wget curl libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+      gcc libc6-dev \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /workspace /workspace
@@ -37,6 +38,8 @@ COPY scripts /opt/infinitetalk/scripts
 
 # Si une bibliothèque système manque (OpenCV), le build échoue au lieu de publier une image cassée.
 RUN /workspace/venv/bin/python -c "import cv2; print('cv2', cv2.__version__)"
+# Triton (utilisé par ComfyUI) compile un petit module C au démarrage : sans compilateur, ComfyUI plante.
+RUN gcc --version | head -1
 
 EXPOSE 8189
 ENTRYPOINT ["bash", "/opt/infinitetalk/scripts/boot.sh"]

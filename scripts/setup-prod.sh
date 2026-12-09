@@ -143,12 +143,20 @@ start_comfy() {
     return 0
   fi
   log "ComfyUI : démarrage sur 127.0.0.1:8188"
-  (cd "$COMFY" && nohup "$PY" main.py --listen 127.0.0.1 --port 8188 --use-sage-attention >>"$LOGS/comfyui.log" 2>&1 &)
-  local i
+  local pid i
+  pushd "$COMFY" >/dev/null
+  nohup "$PY" main.py --listen 127.0.0.1 --port 8188 --use-sage-attention >>"$LOGS/comfyui.log" 2>&1 &
+  pid=$!
+  popd >/dev/null
   for i in $(seq 1 120); do
     if curl -fs http://127.0.0.1:8188/system_stats >/dev/null 2>&1; then
       log "ComfyUI : prêt"
       return 0
+    fi
+    # ComfyUI planté : inutile d'attendre 10 minutes sur une machine payée à la minute.
+    if ! kill -0 "$pid" 2>/dev/null; then
+      log "ComfyUI : arrêté au démarrage (voir comfyui.log)"
+      return 1
     fi
     sleep 5
   done
