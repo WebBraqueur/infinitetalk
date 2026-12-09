@@ -169,7 +169,8 @@ def run_job(job: dict) -> None:
             beat.start()
             proc = subprocess.Popen(
                 [PYTHON, os.path.join(HERE, "generate.py"), "--image", image, "--audio", audio, "--out", video,
-                 "--width", str(job.get("width", 720)), "--height", str(job.get("height", 1280))],
+                 "--width", str(job.get("width", 720)), "--height", str(job.get("height", 1280)),
+                 *(["--smooth"] if job.get("smooth") else [])],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
             )
             killer = threading.Timer(GENERATE_KILL_SECONDS, proc.kill)

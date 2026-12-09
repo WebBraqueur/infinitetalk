@@ -2,7 +2,7 @@
 """
 Génère UNE vidéo InfiniteTalk (une image + un audio → un MP4 qui parle) en soumettant un graphe à ComfyUI (127.0.0.1:8188).
 
-Usage : generate.py --image IMG --audio AUDIO --out OUT.mp4 [--width 720] [--height 1280]
+Usage : generate.py --image IMG --audio AUDIO --out OUT.mp4 [--width 720] [--height 1280] [--smooth]
 
 Graphe « InfiniteTalk Single » construit avec les nœuds de kijai/ComfyUI-WanVideoWrapper, d'après l'exemple officiel
 example_workflows/wanvideo_2_1_14B_I2V_InfiniteTalk_example_03.json et les INPUT_TYPES des nœuds (lus le 2026-12-08).
@@ -12,7 +12,7 @@ Réglages FIXES (ne pas changer sans essai) :
   scheduler euler ; shift 3 ; audio_scale 1.0 ; colormatch mkl ; blockswap 10 (20 sur une carte de 24 Go) ;
   attention sageattn sur Blackwell, sdpa ailleurs (jamais SageAttention 3 ni torch.compile).
 - nombre d'images aligné sur une fin de fenêtre (81 + 72k à 25 images/s), audio complété de silence jusque-là.
-- interpolation RIFE x2 (25 → 50 images/s) seulement si la mémoire libre couvre 3 fois les images (marge 1,6) ;
+- interpolation RIFE x2 (25 → 50 images/s) seulement si le profil la demande (--smooth) et si la mémoire libre couvre 3 fois les images (marge 1,6) ;
   si le moteur tombe pendant l'interpolation, le même travail est rejoué sans elle.
 Journal : « gen PROGRESSION images=<faites>/<total> » toutes les 30 s ; « gen DONE in Xs -> <chemin> » à la fin.
 """
@@ -287,6 +287,8 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--width", type=int, default=720)
     parser.add_argument("--height", type=int, default=1280)
+    # Réglage du profil : 50 images/s par interpolation RIFE. Sans lui, 25 images/s d'origine (plus rapide).
+    parser.add_argument("--smooth", action="store_true")
     args = parser.parse_args()
     started = time.time()
 
@@ -308,7 +310,7 @@ def main() -> int:
     audio_name = f"it_{job}.wav"
     shutil.copyfile(args.image, os.path.join(input_dir, image_name))
     pad_audio(args.audio, os.path.join(input_dir, audio_name), frames / FPS)
-    interpolate = interpolation_fits(frames, args.width, args.height, available_ram_bytes())
+    interpolate = args.smooth and interpolation_fits(frames, args.width, args.height, available_ram_bytes())
     log(f"gen START audio={seconds:.2f}s images={frames} fenetres={windows_for(frames)} attention={attention} "
         f"blockswap={blocks_to_swap} interpolation={'oui' if interpolate else 'non'}")
 
