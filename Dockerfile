@@ -40,6 +40,8 @@ COPY scripts /opt/infinitetalk/scripts
 RUN /workspace/venv/bin/python -c "import cv2; print('cv2', cv2.__version__)"
 # Triton (utilisé par ComfyUI) compile un petit module C au démarrage : sans compilateur, ComfyUI plante.
 RUN gcc --version | head -1
+# Les bibliothèques importées par WanVideoWrapper doivent se charger ensemble (sinon ses nœuds manquent dans ComfyUI).
+RUN /workspace/venv/bin/python -c "import diffusers.configuration_utils, transformers, peft, accelerate; print('transformers', transformers.__version__)"
 
 EXPOSE 8189
 ENTRYPOINT ["bash", "/opt/infinitetalk/scripts/boot.sh"]

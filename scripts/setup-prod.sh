@@ -81,10 +81,11 @@ setup_env() {
   fi
 
   # transformers 5 ne rend plus les couches intermédiaires de wav2vec2 que lit WanVideoWrapper (MultiTalk) :
-  # l'audio n'est plus compris et le travail échoue. On reste sur la dernière version 4.
-  if ! "$PY" -c "import transformers, sys; sys.exit(0 if transformers.__version__.startswith('4.') else 1)" 2>/dev/null; then
-    log "transformers : version 4.57.6 (compatible MultiTalk)"
-    "$PIP" install "transformers==4.57.6"
+  # l'audio n'est plus compris. On reste sur transformers 4.57.6, qui impose huggingface_hub < 1 ;
+  # diffusers 0.37.1 est la dernière version compatible avec ce huggingface_hub (les suivantes exigent >= 1.32).
+  if ! "$PY" -c "import transformers, diffusers, sys; sys.exit(0 if transformers.__version__ == '4.57.6' and diffusers.__version__ == '0.37.1' else 1)" 2>/dev/null; then
+    log "transformers 4.57.6 + diffusers 0.37.1 (compatibles MultiTalk)"
+    "$PIP" install "transformers==4.57.6" "diffusers==0.37.1"
   fi
   log "environnement : prêt"
 }
