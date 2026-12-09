@@ -79,6 +79,13 @@ setup_env() {
       NVCC_APPEND_FLAGS="--threads 1" MAX_JOBS="${SAGE_MAX_JOBS:-2}" "$PIP" install --no-build-isolation .)
     rm -rf "${WORKSPACE:?}/build"
   fi
+
+  # transformers 5 ne rend plus les couches intermédiaires de wav2vec2 que lit WanVideoWrapper (MultiTalk) :
+  # l'audio n'est plus compris et le travail échoue. On reste sur la dernière version 4.
+  if ! "$PY" -c "import transformers, sys; sys.exit(0 if transformers.__version__.startswith('4.') else 1)" 2>/dev/null; then
+    log "transformers : version 4.57.6 (compatible MultiTalk)"
+    "$PIP" install "transformers==4.57.6"
+  fi
   log "environnement : prêt"
 }
 
